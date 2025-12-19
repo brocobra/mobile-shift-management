@@ -1,0 +1,867 @@
+# Japanese translation for Car Listing Plugin
+# Copyright (C) 2024
+# This file is distributed under the same license as the Car Listing Plugin package.
+msgid ""
+msgstr ""
+"Project-Id-Version: Car Listing Plugin 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 00:00+0000\n"
+"PO-Revision-Date: 2024-01-01 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# Frontend Display Translations
+msgid "Search Cars"
+msgstr "車両検索"
+
+msgid "Search cars..."
+msgstr "車両を検索..."
+
+msgid "Brand"
+msgstr "ブランド"
+
+msgid "All Brands"
+msgstr "すべてのブランド"
+
+msgid "Fuel Type"
+msgstr "燃料タイプ"
+
+msgid "All Fuel Types"
+msgstr "すべての燃料タイプ"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "%d car found"
+msgid_plural "%d cars found"
+msgstr[0] "%d台の車両が見つかりました"
+
+msgid "No Image"
+msgstr "画像なし"
+
+msgid "No Cars Found"
+msgstr "車両が見つかりません"
+
+msgid "No cars found matching your criteria."
+msgstr "検索条件に一致する車両が見つかりませんでした。"
+
+# Single Car Page Translations
+msgid "Price:"
+msgstr "価格："
+
+msgid "Vehicle Details"
+msgstr "車両詳細"
+
+msgid "Year:"
+msgstr "年式："
+
+msgid "Mileage:"
+msgstr "走行距離："
+
+msgid "Engine Size:"
+msgstr "排気量："
+
+msgid "Transmission:"
+msgstr "トランスミッション："
+
+msgid "Color:"
+msgstr "色："
+
+msgid "Inspection Date:"
+msgstr "車検日："
+
+msgid "Brand:"
+msgstr "ブランド："
+
+msgid "Fuel Type:"
+msgstr "燃料タイプ："
+
+msgid "Description"
+msgstr "説明"
+
+# Admin Interface Translations
+msgid "Vehicle Information"
+msgstr "車両情報"
+
+msgid "Manufacturer"
+msgstr "メーカー"
+
+msgid "Model"
+msgstr "モデル"
+
+msgid "Year"
+msgstr "年式"
+
+msgid "Price"
+msgstr "価格"
+
+msgid "Mileage"
+msgstr "走行距離"
+
+msgid "Color"
+msgstr "色"
+
+msgid "Condition"
+msgstr "状態"
+
+msgid "Location"
+msgstr "所在地"
+
+msgid "Inspection Date"
+msgstr "車検日"
+
+msgid "Engine Information"
+msgstr "エンジン情報"
+
+msgid "Engine Size"
+msgstr "排気量"
+
+msgid "Engine Type"
+msgstr "エンジンタイプ"
+
+msgid "Fuel Type"
+msgstr "燃料タイプ"
+
+msgid "Fuel Efficiency"
+msgstr "燃費"
+
+msgid "Horsepower"
+msgstr "馬力"
+
+msgid "Torque"
+msgstr "トルク"
+
+msgid "Transmission Information"
+msgstr "トランスミッション情報"
+
+msgid "Transmission Type"
+msgstr "トランスミッションタイプ"
+
+msgid "Number of Gears"
+msgstr "ギア数"
+
+msgid "Drive Type"
+msgstr "駆動方式"
+
+msgid "Body Information"
+msgstr "ボディ情報"
+
+msgid "Body Type"
+msgstr "ボディタイプ"
+
+msgid "Number of Doors"
+msgstr "ドア数"
+
+msgid "Seating Capacity"
+msgstr "乗車定員"
+
+msgid "Length"
+msgstr "全長"
+
+msgid "Width"
+msgstr "全幅"
+
+msgid "Height"
+msgstr "全高"
+
+msgid "Weight"
+msgstr "車両重量"
+
+msgid "Warranty Information"
+msgstr "保証情報"
+
+msgid "Warranty Type"
+msgstr "保証タイプ"
+
+msgid "Warranty Period"
+msgstr "保証期間"
+
+msgid "Warranty Mileage"
+msgstr "保証走行距離"
+
+msgid "Warranty Details"
+msgstr "保証詳細"
+
+msgid "Image Gallery"
+msgstr "画像ギャラリー"
+
+msgid "Click to select images or drag and drop here"
+msgstr "クリックして画像を選択するか、ここにドラッグ&ドロップしてください"
+
+msgid "Maximum 100 images allowed. Supported formats: JPEG, PNG, WebP"
+msgstr "最大100枚まで登録可能です。対応形式：JPEG、PNG、WebP"
+
+msgid "Current images: %d / 100"
+msgstr "現在の画像数：%d / 100"
+
+msgid "Remove Image"
+msgstr "画像を削除"
+
+# Condition Options
+msgid "New"
+msgstr "新車"
+
+msgid "Used"
+msgstr "中古車"
+
+msgid "Certified Pre-Owned"
+msgstr "認定中古車"
+
+# Fuel Type Options
+msgid "Gasoline"
+msgstr "ガソリン"
+
+msgid "Diesel"
+msgstr "ディーゼル"
+
+msgid "Hybrid"
+msgstr "ハイブリッド"
+
+msgid "Electric"
+msgstr "電気"
+
+msgid "Plug-in Hybrid"
+msgstr "プラグインハイブリッド"
+
+# Transmission Options
+msgid "Manual"
+msgstr "マニュアル"
+
+msgid "Automatic"
+msgstr "オートマチック"
+
+msgid "CVT"
+msgstr "CVT"
+
+# Drive Type Options
+msgid "Front-wheel Drive"
+msgstr "前輪駆動"
+
+msgid "Rear-wheel Drive"
+msgstr "後輪駆動"
+
+msgid "All-wheel Drive"
+msgstr "四輪駆動"
+
+# Body Type Options
+msgid "Sedan"
+msgstr "セダン"
+
+msgid "Hatchback"
+msgstr "ハッチバック"
+
+msgid "SUV"
+msgstr "SUV"
+
+msgid "Coupe"
+msgstr "クーペ"
+
+msgid "Convertible"
+msgstr "コンバーチブル"
+
+msgid "Wagon"
+msgstr "ワゴン"
+
+msgid "Truck"
+msgstr "トラック"
+
+msgid "Van"
+msgstr "バン"
+
+# Warranty Type Options
+msgid "Manufacturer Warranty"
+msgstr "メーカー保証"
+
+msgid "Extended Warranty"
+msgstr "延長保証"
+
+msgid "Third-party Warranty"
+msgstr "第三者保証"
+
+msgid "No Warranty"
+msgstr "保証なし"
+
+# Meta Field Labels
+msgid "Model Type"
+msgstr "モデルタイプ"
+
+msgid "Chassis Number"
+msgstr "車台番号"
+
+msgid "Mileage (km)"
+msgstr "走行距離（km）"
+
+msgid "Vehicle Inspection Date"
+msgstr "車検日"
+
+msgid "Gross Weight (kg)"
+msgstr "車両総重量（kg）"
+
+msgid "Payload (kg)"
+msgstr "積載量（kg）"
+
+msgid "Recycling Deposit"
+msgstr "リサイクル預託金"
+
+msgid "NOx・PM Regulation"
+msgstr "NOx・PM規制"
+
+msgid "Select..."
+msgstr "選択してください..."
+
+msgid "Compliant"
+msgstr "適合"
+
+msgid "Non-compliant"
+msgstr "不適合"
+
+msgid "Exempt"
+msgstr "対象外"
+
+msgid "Engine Model"
+msgstr "エンジン型式"
+
+msgid "Engine Power (HP)"
+msgstr "エンジン出力（HP）"
+
+msgid "Displacement (cc)"
+msgstr "排気量（cc）"
+
+msgid "Turbo"
+msgstr "ターボ"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "DPR"
+msgstr "DPR"
+
+msgid "Muffler"
+msgstr "マフラー"
+
+msgid "Drive System"
+msgstr "駆動方式"
+
+msgid "2WD"
+msgstr "2WD"
+
+msgid "4WD"
+msgstr "4WD"
+
+msgid "AWD"
+msgstr "AWD"
+
+msgid "Body Shape"
+msgstr "ボディ形状"
+
+msgid "Body Manufacturer"
+msgstr "ボディメーカー"
+
+msgid "Body Specification"
+msgstr "ボディ仕様"
+
+msgid "Body Internal Dimensions"
+msgstr "ボディ内寸法"
+
+msgid "Warranty Available"
+msgstr "保証有無"
+
+msgid "Warranty Content"
+msgstr "保証内容"
+
+msgid "Warranty Period"
+msgstr "保証期間"
+
+msgid "Other Warranty Information"
+msgstr "その他保証情報"
+
+msgid "LPG"
+msgstr "LPG"
+
+msgid "AMT"
+msgstr "AMT"
+
+# Taxonomy Labels
+msgid "Car Brands"
+msgstr "車両ブランド"
+
+msgid "Car Brand"
+msgstr "車両ブランド"
+
+msgid "Search Car Brands"
+msgstr "車両ブランドを検索"
+
+msgid "All Car Brands"
+msgstr "すべての車両ブランド"
+
+msgid "Parent Car Brand"
+msgstr "親ブランド"
+
+msgid "Parent Car Brand:"
+msgstr "親ブランド："
+
+msgid "Edit Car Brand"
+msgstr "ブランドを編集"
+
+msgid "Update Car Brand"
+msgstr "ブランドを更新"
+
+msgid "Add New Car Brand"
+msgstr "新しいブランドを追加"
+
+msgid "New Car Brand Name"
+msgstr "新しいブランド名"
+
+msgid "Fuel Types"
+msgstr "燃料タイプ"
+
+msgid "Search Fuel Types"
+msgstr "燃料タイプを検索"
+
+msgid "Popular Fuel Types"
+msgstr "人気の燃料タイプ"
+
+msgid "All Fuel Types"
+msgstr "すべての燃料タイプ"
+
+msgid "Edit Fuel Type"
+msgstr "燃料タイプを編集"
+
+msgid "Update Fuel Type"
+msgstr "燃料タイプを更新"
+
+msgid "Add New Fuel Type"
+msgstr "新しい燃料タイプを追加"
+
+msgid "New Fuel Type Name"
+msgstr "新しい燃料タイプ名"
+
+msgid "Separate fuel types with commas"
+msgstr "燃料タイプをカンマで区切ってください"
+
+msgid "Add or remove fuel types"
+msgstr "燃料タイプを追加または削除"
+
+msgid "Choose from the most used fuel types"
+msgstr "よく使用される燃料タイプから選択"
+
+msgid "No fuel types found."
+msgstr "燃料タイプが見つかりません。"
+
+# Meta Box Titles
+msgid "Image Gallery (Max 100 images)"
+msgstr "画像ギャラリー（最大100枚）"
+
+# Additional Meta Box Titles (already defined above but ensuring completeness)
+# These are already included in the file but listing here for clarity
+
+# Custom Post Type Labels
+msgctxt "Post type general name"
+msgid "Cars"
+msgstr "車両"
+
+msgctxt "Post type singular name"
+msgid "Car"
+msgstr "車両"
+
+msgctxt "Admin Menu text"
+msgid "Cars"
+msgstr "車両"
+
+msgctxt "Add New on Toolbar"
+msgid "Car"
+msgstr "車両"
+
+msgid "Add New"
+msgstr "新規追加"
+
+msgid "Add New Car"
+msgstr "新しい車両を追加"
+
+msgid "New Car"
+msgstr "新しい車両"
+
+msgid "Edit Car"
+msgstr "車両を編集"
+
+msgid "View Car"
+msgstr "車両を表示"
+
+msgid "All Cars"
+msgstr "すべての車両"
+
+msgid "Search Cars"
+msgstr "車両を検索"
+
+msgid "Parent Cars:"
+msgstr "親車両："
+
+msgid "No cars found."
+msgstr "車両が見つかりません。"
+
+msgid "No cars found in Trash."
+msgstr "ゴミ箱に車両が見つかりません。"
+
+msgctxt "Overrides the \"Featured Image\" phrase"
+msgid "Car Featured Image"
+msgstr "車両のアイキャッチ画像"
+
+msgctxt "Overrides the \"Set featured image\" phrase"
+msgid "Set featured image"
+msgstr "アイキャッチ画像を設定"
+
+msgctxt "Overrides the \"Remove featured image\" phrase"
+msgid "Remove featured image"
+msgstr "アイキャッチ画像を削除"
+
+msgctxt "Overrides the \"Use as featured image\" phrase"
+msgid "Use as featured image"
+msgstr "アイキャッチ画像として使用"
+
+msgctxt "The post type archive label"
+msgid "Car archives"
+msgstr "車両アーカイブ"
+
+msgctxt "Overrides the \"Insert into post\" phrase"
+msgid "Insert into car"
+msgstr "車両に挿入"
+
+msgctxt "Overrides the \"Uploaded to this post\" phrase"
+msgid "Uploaded to this car"
+msgstr "この車両にアップロード"
+
+msgctxt "Screen reader text for the filter links"
+msgid "Filter cars list"
+msgstr "車両リストをフィルター"
+
+msgctxt "Screen reader text for the pagination"
+msgid "Cars list navigation"
+msgstr "車両リストナビゲーション"
+
+msgctxt "Screen reader text for the items list"
+msgid "Cars list"
+msgstr "車両リスト"
+
+# Admin Menu Labels
+msgid "Car Listings"
+msgstr "車両一覧"
+
+msgid "Display Settings"
+msgstr "表示設定"
+
+msgid "Plugin Settings"
+msgstr "プラグイン設定"
+
+msgid "Help"
+msgstr "ヘルプ"
+
+# Additional Search Filter Labels
+msgid "All Years"
+msgstr "すべての年式"
+
+msgid "Price Range"
+msgstr "価格帯"
+
+msgid "Min Price"
+msgstr "最低価格"
+
+msgid "Max Price"
+msgstr "最高価格"
+
+msgid "Mileage"
+msgstr "走行距離"
+
+msgid "All Mileage"
+msgstr "すべての走行距離"
+
+msgid "0 - 30,000 km"
+msgstr "0 - 30,000 km"
+
+msgid "30,000 - 50,000 km"
+msgstr "30,000 - 50,000 km"
+
+msgid "50,000 - 100,000 km"
+msgstr "50,000 - 100,000 km"
+
+msgid "100,000 - 150,000 km"
+msgstr "100,000 - 150,000 km"
+
+msgid "150,000+ km"
+msgstr "150,000+ km"
+
+msgid "All Transmissions"
+msgstr "すべてのトランスミッション"
+
+msgid "Drive System"
+msgstr "駆動方式"
+
+msgid "All Drive Systems"
+msgstr "すべての駆動方式"
+
+# New Search Form Labels
+msgid "Search Vehicles"
+msgstr "車両を絞り込む"
+
+msgid "Class"
+msgstr "クラス"
+
+msgid "All Classes"
+msgstr "すべて"
+
+msgid "Kei Car"
+msgstr "軽自動車"
+
+msgid "Compact Car"
+msgstr "コンパクトカー"
+
+msgid "Standard Car"
+msgstr "普通車"
+
+msgid "Luxury Car"
+msgstr "高級車"
+
+msgid "Commercial Vehicle"
+msgstr "商用車"
+
+msgid "Management Number"
+msgstr "管理番号"
+
+msgid "Enter management number"
+msgstr "管理番号を入力"
+
+msgid "Partial match"
+msgstr "を含む"
+
+msgid "Vehicle Model"
+msgstr "車両型式"
+
+msgid "Enter vehicle model"
+msgstr "車両型式を入力"
+
+msgid "All Manufacturers"
+msgstr "すべて"
+
+msgid "Body Shape"
+msgstr "ボディ形状"
+
+msgid "All Body Shapes"
+msgstr "すべて"
+
+msgid "Engine Displacement"
+msgstr "排気量"
+
+msgid "Min"
+msgstr "最小"
+
+msgid "Max"
+msgstr "最大"
+
+msgid "Model Year"
+msgstr "年式"
+
+msgid "From Year"
+msgstr "選択してください"
+
+msgid "To Year"
+msgstr "選択してください"
+
+msgid "Keyword Search"
+msgstr "ワード検索"
+
+msgid "Enter keywords"
+msgstr "キーワードを入力"
+
+msgid "Search in title and description"
+msgstr "を含む"# New UI
+ Elements for Car Search Redesign
+msgid "Vehicle Class"
+msgstr "車両クラス"
+
+msgid "Management Number"
+msgstr "管理番号"
+
+msgid "Vehicle Model Type"
+msgstr "車両型式"
+
+msgid "Body Shape"
+msgstr "ボディ形状"
+
+msgid "Displacement"
+msgstr "排気量"
+
+msgid "Keyword Search"
+msgstr "ワード検索"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Select..."
+msgstr "選択してください..."
+
+msgid "Kei Car"
+msgstr "軽自動車"
+
+msgid "Compact Car"
+msgstr "コンパクトカー"
+
+msgid "Standard Car"
+msgstr "普通車"
+
+msgid "Luxury Car"
+msgstr "高級車"
+
+msgid "Commercial Vehicle"
+msgstr "商用車"
+
+msgid "Sedan"
+msgstr "セダン"
+
+msgid "Hatchback"
+msgstr "ハッチバック"
+
+msgid "SUV"
+msgstr "SUV"
+
+msgid "Wagon"
+msgstr "ワゴン"
+
+msgid "Coupe"
+msgstr "クーペ"
+
+msgid "Convertible"
+msgstr "コンバーチブル"
+
+msgid "Van"
+msgstr "バン"
+
+msgid "Truck"
+msgstr "トラック"
+
+msgid "Min"
+msgstr "最小"
+
+msgid "Max"
+msgstr "最大"
+
+msgid "cc"
+msgstr "cc"
+
+msgid "From"
+msgstr "開始年"
+
+msgid "To"
+msgstr "終了年"
+
+msgid "Enter keyword"
+msgstr "キーワードを入力"
+
+msgid "Enter management number"
+msgstr "管理番号を入力"
+
+msgid "Enter vehicle model type"
+msgstr "車両型式を入力"
+
+msgid "Contains"
+msgstr "を含む"
+
+msgid "Filter Cars"
+msgstr "車両を絞り込む"
+
+msgid "Clear Filters"
+msgstr "条件をクリア"
+
+# Truck Search Translations
+msgid "Truck Search"
+msgstr "トラック検索"
+
+msgid "Truck Class"
+msgstr "トラッククラス"
+
+msgid "Truck Manufacturer"
+msgstr "トラックメーカー"
+
+msgid "Payload Capacity"
+msgstr "積載量"
+
+msgid "Small Truck"
+msgstr "小型"
+
+msgid "Medium Truck"
+msgstr "中型"
+
+msgid "Large Truck"
+msgstr "大型"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Hino"
+msgstr "日野"
+
+msgid "Isuzu"
+msgstr "いすゞ"
+
+msgid "Mitsubishi Fuso"
+msgstr "三菱ふそう"
+
+msgid "UD Trucks"
+msgstr "UDトラックス"
+
+msgid "Toyota"
+msgstr "トヨタ"
+
+msgid "Wing Body"
+msgstr "ウイング"
+
+msgid "Box Body"
+msgstr "バン"
+
+msgid "Refrigerated Truck"
+msgstr "冷凍・保冷車"
+
+msgid "Flatbed"
+msgstr "平ボデ"
+
+msgid "Crane Truck"
+msgstr "クレーン車"
+
+msgid "Dump/Mixer"
+msgstr "ダンプ・ミキサー"
+
+msgid "Tank Lorry"
+msgstr "タンクローリー"
+
+msgid "Tractor/Trailer"
+msgstr "トラクタ・トレーラー"
+
+msgid "Heavy Equipment Carrier"
+msgstr "重機運搬車"
+
+msgid "Under 3.5 tons"
+msgstr "～3.5トン未満"
+
+msgid "3.5 to 5 tons"
+msgstr "3.5～5トン未満"
+
+msgid "Searching..."
+msgstr "検索中..."
+
+msgid "Search Results: %d items"
+msgstr "検索結果: %d件"
+
+msgid "No trucks found matching your criteria"
+msgstr "該当するトラックが見つかりませんでした"
+
+msgid "Please change your search criteria and try again"
+msgstr "検索条件を変更してもう一度お試しください"

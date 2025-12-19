@@ -1,0 +1,391 @@
+/**
+ * Admin styles for Car Listing Plugin
+ *
+ * @package CarListingPlugin
+ * @since   1.0.0
+ */
+
+/* General Admin Styles */
+.car-listing-admin-page {
+	max-width: 1200px;
+	margin: 20px 0;
+}
+
+.car-listing-admin-page h1 {
+	margin-bottom: 20px;
+}
+
+.car-listing-admin-page .nav-tab-wrapper {
+	margin-bottom: 20px;
+}
+
+/* Meta Box Styles */
+.car-meta-box {
+	padding: 15px;
+}
+
+.car-meta-box .form-table {
+	margin-top: 0;
+}
+
+.car-meta-box .form-table th {
+	width: 200px;
+	padding: 15px 10px 15px 0;
+	vertical-align: top;
+}
+
+.car-meta-box .form-table td {
+	padding: 15px 10px;
+}
+
+.car-meta-box input[type="text"],
+.car-meta-box input[type="number"],
+.car-meta-box input[type="email"],
+.car-meta-box input[type="url"],
+.car-meta-box input[type="date"],
+.car-meta-box select,
+.car-meta-box textarea {
+	width: 100%;
+	max-width: 400px;
+}
+
+.car-meta-box textarea {
+	height: 80px;
+	resize: vertical;
+}
+
+.car-meta-box .description {
+	font-style: italic;
+	color: #666;
+	margin-top: 5px;
+}
+
+/* Meta Box Sections */
+.car-meta-section {
+	margin-bottom: 30px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.car-meta-section h3 {
+	margin: 0;
+	padding: 15px 20px;
+	background: #f9f9f9;
+	border-bottom: 1px solid #ddd;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.car-meta-section .form-table {
+	margin: 0;
+	background: #fff;
+}
+
+.car-meta-section .form-table tr:last-child th,
+.car-meta-section .form-table tr:last-child td {
+	border-bottom: none;
+}
+
+/* Image Gallery Styles */
+.car-image-gallery-meta-box {
+	padding: 10px 0;
+}
+
+.car-image-upload-area {
+	border: 2px dashed #ddd;
+	border-radius: 4px;
+	padding: 40px 20px;
+	text-align: center;
+	background: #fafafa;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	margin-bottom: 20px;
+}
+
+.car-image-upload-area:hover {
+	border-color: #0073aa;
+	background: #f0f8ff;
+}
+
+.car-image-upload-area.dragover {
+	border-color: #0073aa;
+	background: #e6f3ff;
+}
+
+.car-image-gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 12px;
+	margin-bottom: 15px;
+	max-height: 500px;
+	overflow-y: auto;
+	border: 1px solid #ddd;
+	padding: 15px;
+	border-radius: 6px;
+	background: #fafafa;
+}
+
+.car-image-item {
+	position: relative;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	overflow: hidden;
+	background: #f9f9f9;
+	cursor: move;
+}
+
+.car-image-item img {
+	width: 100%;
+	height: 120px;
+	object-fit: cover;
+	display: block;
+	border-radius: 4px;
+}
+
+.car-image-item .remove-image {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	background: rgba(255, 0, 0, 0.8);
+	color: white;
+	border: none;
+	border-radius: 50%;
+	width: 24px;
+	height: 24px;
+	cursor: pointer;
+	font-size: 12px;
+	line-height: 1;
+	display: none;
+}
+
+.car-image-item:hover .remove-image {
+	display: block;
+}
+
+.car-image-item .remove-image:hover {
+	background: rgba(255, 0, 0, 1);
+}
+
+.image-order-handle {
+	position: absolute;
+	bottom: 5px;
+	right: 5px;
+	background: rgba(0, 0, 0, 0.7);
+	color: white;
+	padding: 2px;
+	border-radius: 3px;
+	font-size: 12px;
+	display: none;
+}
+
+.car-image-item:hover .image-order-handle {
+	display: block;
+}
+
+.car-gallery-info {
+	font-size: 13px;
+	color: #666;
+	margin-top: 10px;
+}
+
+.current-count {
+	margin: 0;
+	font-weight: 600;
+}
+
+/* Sortable placeholder */
+.car-image-placeholder {
+	border: 2px dashed #0073aa;
+	background: #f0f8ff;
+	opacity: 0.5;
+}
+
+/* Settings Page Styles */
+.car-listing-settings-page {
+	max-width: 800px;
+}
+
+.car-listing-settings-page .form-table {
+	margin-top: 20px;
+}
+
+.car-listing-settings-page .submit {
+	padding-left: 0;
+}
+
+/* Help Page Styles */
+.car-listing-help-page {
+	max-width: 1000px;
+}
+
+.car-listing-help-section {
+	margin-bottom: 30px;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+}
+
+.car-listing-help-section h3 {
+	margin-top: 0;
+	color: #23282d;
+}
+
+.car-listing-help-section code {
+	background: #f1f1f1;
+	padding: 2px 4px;
+	border-radius: 3px;
+	font-family: Consolas, Monaco, monospace;
+}
+
+.car-listing-help-section pre {
+	background: #f9f9f9;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 15px;
+	overflow-x: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+	.car-meta-box .form-table th {
+		width: auto;
+		display: block;
+		padding-bottom: 5px;
+	}
+	
+	.car-meta-box .form-table td {
+		display: block;
+		padding-top: 0;
+	}
+	
+	.car-image-gallery {
+		grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+		gap: 8px;
+		padding: 10px;
+	}
+	
+	.car-image-item img {
+		height: 80px;
+	}
+}
+
+/* Loading States */
+.car-loading {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.car-loading::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 20px;
+	height: 20px;
+	margin: -10px 0 0 -10px;
+	border: 2px solid #f3f3f3;
+	border-top: 2px solid #0073aa;
+	border-radius: 50%;
+	animation: car-spin 1s linear infinite;
+}
+
+@keyframes car-spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+/* Success/Error Messages */
+.car-message {
+	padding: 10px 15px;
+	margin: 15px 0;
+	border-radius: 4px;
+	border-left: 4px solid;
+}
+
+.car-message.success {
+	background: #dff0d8;
+	border-color: #5cb85c;
+	color: #3c763d;
+}
+
+.car-message.error {
+	background: #f2dede;
+	border-color: #d9534f;
+	color: #a94442;
+}
+
+.car-message.warning {
+	background: #fcf8e3;
+	border-color: #f0ad4e;
+	color: #8a6d3b;
+}
+
+.car-message.info {
+	background: #d9edf7;
+	border-color: #5bc0de;
+	color: #31708f;
+}
+
+/* Button Styles */
+.car-button {
+	display: inline-block;
+	padding: 8px 16px;
+	background: #0073aa;
+	color: white;
+	text-decoration: none;
+	border-radius: 4px;
+	border: none;
+	cursor: pointer;
+	font-size: 14px;
+	transition: background-color 0.3s ease;
+}
+
+.car-button:hover {
+	background: #005a87;
+	color: white;
+}
+
+.car-button.secondary {
+	background: #666;
+}
+
+.car-button.secondary:hover {
+	background: #555;
+}
+
+.car-button.danger {
+	background: #d9534f;
+}
+
+.car-button.danger:hover {
+	background: #c9302c;
+}
+
+/* Utility Classes */
+.car-text-center {
+	text-align: center;
+}
+
+.car-text-right {
+	text-align: right;
+}
+
+.car-mb-20 {
+	margin-bottom: 20px;
+}
+
+.car-mt-20 {
+	margin-top: 20px;
+}
+
+.car-hidden {
+	display: none;
+}
+
+.car-clearfix::after {
+	content: "";
+	display: table;
+	clear: both;
+}

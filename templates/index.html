@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シフト管理システム</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        /* カスタムスタイル */
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 60px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        .shift-card {
+            border-left: 4px solid #667eea;
+        }
+        
+        .time-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+        
+        .badge-early {
+            background-color: #ffeaa7;
+            color: #2d3436;
+        }
+        
+        .badge-middle {
+            background-color: #74b9ff;
+            color: #2d3436;
+        }
+        
+        .badge-late {
+            background-color: #a29bfe;
+            color: white;
+        }
+        
+        .btn-delete {
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        /* モバイル最適化 */
+        @media (max-width: 576px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
+            
+            .btn-delete {
+                width: 36px;
+                height: 36px;
+            }
+        }
+        
+        /* タッチ操作の最適化 */
+        .btn, .form-control, .form-select {
+            min-height: 44px; /* Appleのタッチターゲット推奨サイズ */
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <div class="header">
+        <div class="container">
+            <h1 class="mb-0">
+                <i class="bi bi-calendar-check"></i> シフト管理システム
+            </h1>
+            <p class="mb-0 mt-2">スタッフのシフトを簡単に管理</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- フラッシュメッセージ -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- シフト入力フォーム -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="bi bi-plus-circle"></i> 新しいシフトを登録
+                </h5>
+                
+                <form method="POST" action="{{ url_for('add_shift_route') }}" id="shiftForm">
+                    <div class="mb-3">
+                        <label for="staff_name" class="form-label">
+                            <i class="bi bi-person"></i> スタッフ名
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="staff_name" 
+                            name="staff_name" 
+                            placeholder="山田太郎"
+                            maxlength="100"
+                            required
+                            autocomplete="name">
+                        <div class="form-text">最大100文字まで入力できます</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="shift_date" class="form-label">
+                            <i class="bi bi-calendar"></i> 日付
+                        </label>
+                        <input 
+                            type="date" 
+                            class="form-control" 
+                            id="shift_date" 
+                            name="shift_date" 
+                            required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="time_slot" class="form-label">
+                            <i class="bi bi-clock"></i> 時間帯
+                        </label>
+                        <select class="form-select" id="time_slot" name="time_slot" required>
+                            <option value="" selected disabled>時間帯を選択してください</option>
+                            <option value="早番 9-14">早番 9:00-14:00</option>
+                            <option value="中番 12-17">中番 12:00-17:00</option>
+                            <option value="遅番 17-22">遅番 17:00-22:00</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> シフトを登録
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- シフト一覧 -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="bi bi-list-ul"></i> 登録済みシフト一覧
+                    {% if shifts %}
+                        <span class="badge bg-primary rounded-pill">{{ shifts|length }}</span>
+                    {% endif %}
+                </h5>
+
+                {% if shifts %}
+                    <div class="row g-3">
+                        {% for shift in shifts %}
+                            <div class="col-12">
+                                <div class="card shift-card">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-8 col-md-9">
+                                                <h6 class="mb-2">
+                                                    <i class="bi bi-person-fill text-primary"></i>
+                                                    {{ shift.staff_name }}
+                                                </h6>
+                                                <p class="mb-2 text-muted">
+                                                    <i class="bi bi-calendar3"></i>
+                                                    {{ shift.shift_date }}
+                                                </p>
+                                                <span class="time-badge 
+                                                    {% if shift.time_slot == '早番 9-14' %}badge-early
+                                                    {% elif shift.time_slot == '中番 12-17' %}badge-middle
+                                                    {% else %}badge-late{% endif %}">
+                                                    <i class="bi bi-clock-fill"></i>
+                                                    {{ shift.time_slot }}
+                                                </span>
+                                            </div>
+                                            <div class="col-4 col-md-3 text-end">
+                                                <form method="POST" action="{{ url_for('delete_shift_route', shift_id=shift.id) }}" 
+                                                      onsubmit="return confirm('このシフトを削除してもよろしいですか？');" 
+                                                      style="display: inline;">
+                                                    <button type="submit" class="btn btn-danger btn-delete" title="削除">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h5>まだシフトが登録されていません</h5>
+                        <p class="text-muted">上のフォームから新しいシフトを登録してください</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle (Popper.js含む) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 日付入力のデフォルト値を今日に設定
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('shift_date');
+            if (dateInput && !dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+            
+            // フォーム送信時のバリデーション強化
+            const form = document.getElementById('shiftForm');
+            form.addEventListener('submit', function(e) {
+                const staffName = document.getElementById('staff_name').value.trim();
+                
+                if (staffName.length === 0) {
+                    e.preventDefault();
+                    alert('スタッフ名を入力してください');
+                    return false;
+                }
+                
+                if (staffName.length > 100) {
+                    e.preventDefault();
+                    alert('スタッフ名は100文字以内で入力してください');
+                    return false;
+                }
+            });
+            
+            // アラートの自動非表示
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000); // 5秒後に自動で閉じる
+            });
+        });
+    </script>
+</body>
+</html>

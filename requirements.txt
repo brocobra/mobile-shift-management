@@ -1,0 +1,15 @@
+# Flask Shift Management System Dependencies
+# Main Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Testing
+pytest==7.4.2
+pytest-flask==1.2.0
+hypothesis==6.88.1
+
+# Development Tools
+python-dotenv==1.0.0
+
+# Security
+MarkupSafe==2.1.3
