@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スタッフダッシュボード - シフト管理システム</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 60px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .shift-card {
+            border-left: 4px solid #667eea;
+        }
+        
+        .time-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+        
+        .badge-early {
+            background-color: #ffeaa7;
+            color: #2d3436;
+        }
+        
+        .badge-middle {
+            background-color: #74b9ff;
+            color: #2d3436;
+        }
+        
+        .badge-late {
+            background-color: #a29bfe;
+            color: white;
+        }
+        
+        .status-pending {
+            color: #f39c12;
+        }
+        
+        .status-approved {
+            color: #27ae60;
+        }
+        
+        .status-rejected {
+            color: #e74c3c;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+        
+        .quick-actions {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        @media (max-width: 576px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .stats-number {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <div class="header">
+        <div class="container">
+            <div class="user-info">
+                <div class="d-flex align-items-center">
+                    <div class="user-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h1 class="mb-0">{{ user.full_name or user.username }}さん</h1>
+                        <p class="mb-0 opacity-75">スタッフダッシュボード</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('profile') }}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-person-gear"></i> プロフィール
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> ログアウト
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- フラッシュメッセージ -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 統計カード -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card stats-card">
+                    <div class="stats-number">{{ shifts|length }}</div>
+                    <div class="text-muted">総シフト数</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stats-card">
+                    <div class="stats-number">{{ shifts|selectattr('status', 'equalto', 'approved')|list|length }}</div>
+                    <div class="text-muted">承認済み</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stats-card">
+                    <div class="stats-number">{{ shifts|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+                    <div class="text-muted">承認待ち</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stats-card">
+                    <div class="stats-number">{{ (shifts|selectattr('shift_date', 'ge', today)|list|length) if today else 0 }}</div>
+                    <div class="text-muted">今後の予定</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- シフト登録フォーム -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="bi bi-plus-circle"></i> 新しいシフトを登録
+                </h5>
+                
+                <form method="POST" action="{{ url_for('add_shift_route') }}" id="shiftForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="shift_date" class="form-label">
+                                <i class="bi bi-calendar"></i> 日付
+                            </label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="shift_date" 
+                                name="shift_date" 
+                                required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="time_slot" class="form-label">
+                                <i class="bi bi-clock"></i> 時間帯
+                            </label>
+                            <select class="form-select" id="time_slot" name="time_slot" required>
+                                <option value="" selected disabled>時間帯を選択</option>
+                                <option value="早番 9-14">早番 9:00-14:00</option>
+                                <option value="中番 12-17">中番 12:00-17:00</option>
+                                <option value="遅番 17-22">遅番 17:00-22:00</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="notes" class="form-label">
+                                <i class="bi bi-chat-text"></i> 備考（任意）
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="notes" 
+                                name="notes" 
+                                placeholder="備考があれば入力"
+                                maxlength="500">
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> シフトを登録
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- シフト一覧 -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="bi bi-list-ul"></i> 自分のシフト一覧
+                    {% if shifts %}
+                        <span class="badge bg-primary rounded-pill">{{ shifts|length }}</span>
+                    {% endif %}
+                </h5>
+
+                {% if shifts %}
+                    <div class="row g-3">
+                        {% for shift in shifts %}
+                            <div class="col-12">
+                                <div class="card shift-card">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-8 col-md-9">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <i class="bi bi-calendar3 text-primary me-2"></i>
+                                                    <strong>{{ shift.shift_date }}</strong>
+                                                    <span class="ms-2 badge 
+                                                        {% if shift.status == 'approved' %}bg-success
+                                                        {% elif shift.status == 'rejected' %}bg-danger
+                                                        {% else %}bg-warning{% endif %}">
+                                                        {% if shift.status == 'approved' %}承認済み
+                                                        {% elif shift.status == 'rejected' %}却下
+                                                        {% else %}承認待ち{% endif %}
+                                                    </span>
+                                                </div>
+                                                <span class="time-badge 
+                                                    {% if shift.time_slot == '早番 9-14' %}badge-early
+                                                    {% elif shift.time_slot == '中番 12-17' %}badge-middle
+                                                    {% else %}badge-late{% endif %}">
+                                                    <i class="bi bi-clock-fill"></i>
+                                                    {{ shift.time_slot }}
+                                                </span>
+                                                {% if shift.notes %}
+                                                    <div class="mt-2 text-muted small">
+                                                        <i class="bi bi-chat-text"></i> {{ shift.notes }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-4 col-md-3 text-end">
+                                                {% if shift.status == 'pending' %}
+                                                    <form method="POST" action="{{ url_for('delete_shift_route', shift_id=shift.id) }}" 
+                                                          onsubmit="return confirm('このシフトを削除してもよろしいですか？');" 
+                                                          style="display: inline;">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="削除">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h5>まだシフトが登録されていません</h5>
+                        <p class="text-muted">上のフォームから新しいシフトを登録してください</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- クイックアクション -->
+    <div class="quick-actions">
+        <button class="fab" onclick="document.getElementById('shift_date').focus()" title="シフト登録">
+            <i class="bi bi-plus"></i>
+        </button>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 日付入力のデフォルト値を今日に設定
+            const dateInput = document.getElementById('shift_date');
+            if (dateInput && !dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+            
+            // アラートの自動非表示
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

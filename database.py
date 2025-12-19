@@ -46,36 +46,94 @@ def init_db() -> None:
     """
     データベースとテーブルを初期化する
     
-    設計書に基づいたスキーマでshiftsテーブルを作成
-    - id: 主キー（自動増分）
-    - staff_name: スタッフ名（最大100文字、NOT NULL）
-    - shift_date: シフト日付（NOT NULL）
-    - time_slot: 時間帯（3つの選択肢のみ、NOT NULL）
-    - created_at: 作成日時（自動設定）
+    ユーザー認証システム対応版:
+    - usersテーブル: ユーザー情報とログイン認証
+    - shiftsテーブル: ユーザーIDと関連付けられたシフト情報
     
     Raises:
         sqlite3.Error: データベース操作エラー
     """
     try:
         with get_db_connection() as conn:
-            # shiftsテーブルの作成
+            # usersテーブルの作成
             conn.execute('''
-                CREATE TABLE IF NOT EXISTS shifts (
+                CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    staff_name TEXT NOT NULL CHECK(length(staff_name) <= 100 AND length(staff_name) > 0),
-                    shift_date DATE NOT NULL,
-                    time_slot TEXT NOT NULL CHECK(time_slot IN ('早番 9-14', '中番 12-17', '遅番 17-22')),
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    username TEXT UNIQUE NOT NULL CHECK(length(username) <= 50 AND length(username) > 0),
+                    email TEXT UNIQUE NOT NULL CHECK(length(email) <= 100 AND length(email) > 0),
+                    password_hash TEXT NOT NULL,
+                    full_name TEXT CHECK(length(full_name) <= 100),
+                    phone_number TEXT CHECK(length(phone_number) <= 20),
+                    role TEXT NOT NULL DEFAULT 'staff' CHECK(role IN ('staff', 'manager')),
+                    is_active BOOLEAN DEFAULT 1,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    last_login DATETIME
                 )
             ''')
             
-            # インデックスの作成（パフォーマンス向上のため）
+            # 既存のshiftsテーブルをチェックして、必要に応じて更新
+            cursor = conn.execute("PRAGMA table_info(shifts)")
+            columns = [column[1] for column in cursor.fetchall()]
+            
+            if 'user_id' not in columns:
+                # 既存のshiftsテーブルがある場合は、新しいスキーマで再作成
+                logger.info("既存のshiftsテーブルをユーザー認証対応版に更新中...")
+                
+                # 既存データのバックアップ
+                conn.execute('''
+                    CREATE TABLE IF NOT EXISTS shifts_backup AS 
+                    SELECT * FROM shifts
+                ''')
+                
+                # 新しいshiftsテーブルの作成
+                conn.execute('DROP TABLE IF EXISTS shifts')
+                
+            # 新しいshiftsテーブルの作成
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS shifts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    shift_date DATE NOT NULL,
+                    time_slot TEXT NOT NULL CHECK(time_slot IN ('早番 9-14', '中番 12-17', '遅番 17-22')),
+                    status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
+                    notes TEXT CHECK(length(notes) <= 500),
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users (id)
+                )
+            ''')
+            
+            # インデックスの作成
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_shift_date ON shifts(shift_date)
             ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_shift_user ON shifts(user_id)
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_user_username ON users(username)
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_user_email ON users(email)
+            ''')
+            
+            # デフォルト管理者アカウントの作成（存在しない場合）
+            cursor = conn.execute('SELECT COUNT(*) FROM users WHERE role = "manager"')
+            manager_count = cursor.fetchone()[0]
+            
+            if manager_count == 0:
+                # 循環インポートを避けるため、ここでbcryptを直接使用
+                import bcrypt
+                salt = bcrypt.gensalt(rounds=12)
+                admin_password_hash = bcrypt.hashpw('admin123'.encode('utf-8'), salt).decode('utf-8')
+                conn.execute('''
+                    INSERT INTO users (username, email, password_hash, full_name, role)
+                    VALUES (?, ?, ?, ?, ?)
+                ''', ('admin', 'admin@example.com', admin_password_hash, '管理者', 'manager'))
+                logger.info("デフォルト管理者アカウントを作成しました (username: admin, password: admin123)")
             
             conn.commit()
-            logger.info("データベースが正常に初期化されました")
+            logger.info("データベースが正常に初期化されました（ユーザー認証対応版）")
             
     except sqlite3.Error as e:
         logger.error(f"データベース初期化エラー: {e}")
@@ -306,6 +364,125 @@ def get_database_stats() -> Dict[str, int]:
             
     except sqlite3.Error as e:
         logger.error(f"統計情報取得エラー: {e}")
+        raise
+
+def get_shifts_by_user(user_id: int) -> List[Dict]:
+    """
+    指定されたユーザーのシフトを取得する
+    
+    Args:
+        user_id (int): ユーザーID
+        
+    Returns:
+        List[Dict]: ユーザーのシフトデータのリスト
+        
+    Raises:
+        sqlite3.Error: データベース操作エラー
+    """
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.execute('''
+                SELECT s.id, s.user_id, s.shift_date, s.time_slot, s.status, s.notes, 
+                       s.created_at, s.updated_at, u.username, u.full_name
+                FROM shifts s
+                JOIN users u ON s.user_id = u.id
+                WHERE s.user_id = ?
+                ORDER BY s.shift_date ASC, s.time_slot ASC
+            ''', (user_id,))
+            
+            shifts = [dict(row) for row in cursor.fetchall()]
+            
+            logger.info(f"ユーザーシフト取得成功: ユーザーID={user_id}, {len(shifts)}件")
+            return shifts
+            
+    except sqlite3.Error as e:
+        logger.error(f"ユーザーシフト取得エラー (ユーザーID: {user_id}): {e}")
+        raise
+
+def add_shift_for_user(user_id: int, shift_date: str, time_slot: str, notes: str = None) -> int:
+    """
+    ユーザー用のシフト追加機能
+    
+    Args:
+        user_id (int): ユーザーID
+        shift_date (str): シフト日付（YYYY-MM-DD形式）
+        time_slot (str): 時間帯
+        notes (str): 備考
+        
+    Returns:
+        int: 追加されたシフトのID
+        
+    Raises:
+        ValueError: 入力データが無効な場合
+        sqlite3.Error: データベース操作エラー
+    """
+    # 有効な時間スロットの確認
+    valid_time_slots = ['早番 9-14', '中番 12-17', '遅番 17-22']
+    if time_slot not in valid_time_slots:
+        raise ValueError(f"無効な時間帯です。有効な選択肢: {', '.join(valid_time_slots)}")
+    
+    # 日付形式の検証
+    try:
+        datetime.strptime(shift_date, '%Y-%m-%d')
+    except ValueError:
+        raise ValueError("日付はYYYY-MM-DD形式で入力してください")
+    
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.execute('''
+                INSERT INTO shifts (user_id, shift_date, time_slot, notes)
+                VALUES (?, ?, ?, ?)
+            ''', (user_id, shift_date, time_slot, notes))
+            
+            conn.commit()
+            shift_id = cursor.lastrowid
+            
+            logger.info(f"ユーザーシフト追加成功: ID={shift_id}, ユーザーID={user_id}, 日付={shift_date}, 時間={time_slot}")
+            return shift_id
+            
+    except sqlite3.Error as e:
+        logger.error(f"ユーザーシフト追加エラー: {e}")
+        raise
+
+def update_shift_status(shift_id: int, status: str) -> bool:
+    """
+    シフトの状態を更新する（管理者用）
+    
+    Args:
+        shift_id (int): シフトID
+        status (str): 新しい状態（pending, approved, rejected）
+        
+    Returns:
+        bool: 更新成功時True
+        
+    Raises:
+        ValueError: 無効な状態が指定された場合
+        sqlite3.Error: データベース操作エラー
+    """
+    valid_statuses = ['pending', 'approved', 'rejected']
+    if status not in valid_statuses:
+        raise ValueError(f"無効な状態です。有効な選択肢: {', '.join(valid_statuses)}")
+    
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.execute('''
+                UPDATE shifts 
+                SET status = ?, updated_at = CURRENT_TIMESTAMP 
+                WHERE id = ?
+            ''', (status, shift_id))
+            
+            conn.commit()
+            updated_count = cursor.rowcount
+            
+            if updated_count > 0:
+                logger.info(f"シフト状態更新成功: ID={shift_id}, 状態={status}")
+                return True
+            else:
+                logger.warning(f"更新対象のシフトが見つかりません: ID={shift_id}")
+                return False
+                
+    except sqlite3.Error as e:
+        logger.error(f"シフト状態更新エラー (ID: {shift_id}): {e}")
         raise
 
 # データベースファイルが存在しない場合の初期化

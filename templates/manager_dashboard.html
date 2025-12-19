@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理者ダッシュボード - シフト管理システム</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 60px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .stats-total { color: #3498db; }
+        .stats-pending { color: #f39c12; }
+        .stats-approved { color: #27ae60; }
+        .stats-staff { color: #9b59b6; }
+        
+        .shift-card {
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .user-card {
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .time-badge {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+        }
+        
+        .badge-early { background-color: #ffeaa7; color: #2d3436; }
+        .badge-middle { background-color: #74b9ff; color: #2d3436; }
+        .badge-late { background-color: #a29bfe; color: white; }
+        
+        .nav-tabs .nav-link {
+            border-radius: 10px 10px 0 0;
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+        }
+        
+        .btn-approve {
+            background-color: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-reject {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .stats-number {
+                font-size: 2rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <div class="header">
+        <div class="container">
+            <div class="user-info">
+                <div class="d-flex align-items-center">
+                    <div class="user-avatar">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h1 class="mb-0">{{ user.full_name or user.username }}さん</h1>
+                        <p class="mb-0 opacity-75">管理者ダッシュボード</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('profile') }}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-person-gear"></i> プロフィール
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> ログアウト
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- フラッシュメッセージ -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 統計カード -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stats-card">
+                    <div class="stats-number stats-total">{{ shifts|length }}</div>
+                    <div class="text-muted">総シフト数</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stats-card">
+                    <div class="stats-number stats-pending">{{ shifts|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+                    <div class="text-muted">承認待ち</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stats-card">
+                    <div class="stats-number stats-approved">{{ shifts|selectattr('status', 'equalto', 'approved')|list|length }}</div>
+                    <div class="text-muted">承認済み</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stats-card">
+                    <div class="stats-number stats-staff">{{ users|length }}</div>
+                    <div class="text-muted">登録スタッフ数</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- タブナビゲーション -->
+        <ul class="nav nav-tabs mb-4" id="managerTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="shifts-tab" data-bs-toggle="tab" data-bs-target="#shifts" type="button" role="tab">
+                    <i class="bi bi-calendar-check"></i> シフト管理
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+                    <i class="bi bi-people"></i> スタッフ管理
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button" role="tab">
+                    <i class="bi bi-graph-up"></i> レポート
+                </button>
+            </li>
+        </ul>
+
+        <!-- タブコンテンツ -->
+        <div class="tab-content" id="managerTabsContent">
+            <!-- シフト管理タブ -->
+            <div class="tab-pane fade show active" id="shifts" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">
+                            <i class="bi bi-calendar-check"></i> 全シフト管理
+                        </h5>
+
+                        {% if shifts %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>スタッフ</th>
+                                            <th>日付</th>
+                                            <th>時間帯</th>
+                                            <th>状態</th>
+                                            <th>備考</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for shift in shifts %}
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ shift.username }}</strong>
+                                                    {% if shift.full_name %}
+                                                        <br><small class="text-muted">{{ shift.full_name }}</small>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ shift.shift_date }}</td>
+                                                <td>
+                                                    <span class="time-badge 
+                                                        {% if shift.time_slot == '早番 9-14' %}badge-early
+                                                        {% elif shift.time_slot == '中番 12-17' %}badge-middle
+                                                        {% else %}badge-late{% endif %}">
+                                                        {{ shift.time_slot }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if shift.status == 'approved' %}bg-success
+                                                        {% elif shift.status == 'rejected' %}bg-danger
+                                                        {% else %}bg-warning{% endif %}">
+                                                        {% if shift.status == 'approved' %}承認済み
+                                                        {% elif shift.status == 'rejected' %}却下
+                                                        {% else %}承認待ち{% endif %}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {% if shift.notes %}
+                                                        <small>{{ shift.notes }}</small>
+                                                    {% else %}
+                                                        <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if shift.status == 'pending' %}
+                                                        <div class="btn-group btn-group-sm" role="group">
+                                                            <form method="POST" action="{{ url_for('approve_shift', shift_id=shift.id) }}" style="display: inline;">
+                                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                                <button type="submit" class="btn btn-approve btn-sm" title="承認">
+                                                                    <i class="bi bi-check"></i>
+                                                                </button>
+                                                            </form>
+                                                            <form method="POST" action="{{ url_for('reject_shift', shift_id=shift.id) }}" style="display: inline;">
+                                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                                <button type="submit" class="btn btn-reject btn-sm" title="却下">
+                                                                    <i class="bi bi-x"></i>
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    {% else %}
+                                                        <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="bi bi-calendar-x"></i>
+                                <h5>シフトがありません</h5>
+                                <p class="text-muted">スタッフがシフトを登録すると、ここに表示されます</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- スタッフ管理タブ -->
+            <div class="tab-pane fade" id="users" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-people"></i> スタッフ一覧
+                            </h5>
+                            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-person-plus"></i> 新規スタッフ追加
+                            </a>
+                        </div>
+
+                        {% if users %}
+                            <div class="row">
+                                {% for user in users %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="card user-card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="user-avatar me-3" style="width: 40px; height: 40px; background: {% if user.role == 'manager' %}#e74c3c{% else %}#9b59b6{% endif %};">
+                                                        <i class="bi bi-{% if user.role == 'manager' %}shield-check{% else %}person{% endif %}" style="font-size: 1.2rem;"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">{{ user.full_name or user.username }}</h6>
+                                                        <small class="text-muted">@{{ user.username }}</small>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <span class="badge {% if user.role == 'manager' %}bg-danger{% else %}bg-primary{% endif %}">
+                                                        {% if user.role == 'manager' %}管理者{% else %}スタッフ{% endif %}
+                                                    </span>
+                                                    <span class="badge {% if user.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                                        {% if user.is_active %}アクティブ{% else %}無効{% endif %}
+                                                    </span>
+                                                </div>
+                                                {% if user.email %}
+                                                    <small class="text-muted d-block">
+                                                        <i class="bi bi-envelope"></i> {{ user.email }}
+                                                    </small>
+                                                {% endif %}
+                                                {% if user.phone_number %}
+                                                    <small class="text-muted d-block">
+                                                        <i class="bi bi-telephone"></i> {{ user.phone_number }}
+                                                    </small>
+                                                {% endif %}
+                                                {% if user.last_login %}
+                                                    <small class="text-muted d-block mt-2">
+                                                        最終ログイン: {{ user.last_login[:10] }}
+                                                    </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="bi bi-people"></i>
+                                <h5>スタッフがいません</h5>
+                                <p class="text-muted">新規スタッフを追加してください</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- レポートタブ -->
+            <div class="tab-pane fade" id="reports" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">
+                            <i class="bi bi-graph-up"></i> レポート・統計
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <h6>時間帯別シフト数</h6>
+                                <div class="progress-stacked">
+                                    {% set early_count = shifts|selectattr('time_slot', 'equalto', '早番 9-14')|list|length %}
+                                    {% set middle_count = shifts|selectattr('time_slot', 'equalto', '中番 12-17')|list|length %}
+                                    {% set late_count = shifts|selectattr('time_slot', 'equalto', '遅番 17-22')|list|length %}
+                                    {% set total = shifts|length %}
+                                    
+                                    {% if total > 0 %}
+                                        <div class="progress" role="progressbar" style="width: {{ (early_count / total * 100)|round(1) }}%">
+                                            <div class="progress-bar" style="background-color: #ffeaa7;">早番 {{ early_count }}</div>
+                                        </div>
+                                        <div class="progress" role="progressbar" style="width: {{ (middle_count / total * 100)|round(1) }}%">
+                                            <div class="progress-bar" style="background-color: #74b9ff;">中番 {{ middle_count }}</div>
+                                        </div>
+                                        <div class="progress" role="progressbar" style="width: {{ (late_count / total * 100)|round(1) }}%">
+                                            <div class="progress-bar" style="background-color: #a29bfe;">遅番 {{ late_count }}</div>
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted">データがありません</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <h6>承認状況</h6>
+                                {% set approved_count = shifts|selectattr('status', 'equalto', 'approved')|list|length %}
+                                {% set pending_count = shifts|selectattr('status', 'equalto', 'pending')|list|length %}
+                                {% set rejected_count = shifts|selectattr('status', 'equalto', 'rejected')|list|length %}
+                                
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>承認済み</span>
+                                        <span class="text-success">{{ approved_count }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>承認待ち</span>
+                                        <span class="text-warning">{{ pending_count }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>却下</span>
+                                        <span class="text-danger">{{ rejected_count }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button class="btn btn-outline-primary" onclick="window.print()">
+                                <i class="bi bi-printer"></i> レポートを印刷
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // アラートの自動非表示
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
